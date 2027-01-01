@@ -1,5 +1,6 @@
 import type {Metadata} from 'next'
 import { connection } from 'next/server'
+import { Analytics } from '@vercel/analytics/next'
 import '@fontsource-variable/dm-sans/index.css'
 import '@fontsource-variable/caveat/index.css'
 import './studio.css'
@@ -19,5 +20,5 @@ export const metadata:Metadata={
 }
 export default async function Layout({children}:{children:React.ReactNode}){
   await connection()
-  return <html lang="en"><body><Shell>{children}</Shell></body></html>
+  return <html lang="en"><body><Shell>{children}</Shell><Analytics /></body></html>
 }
