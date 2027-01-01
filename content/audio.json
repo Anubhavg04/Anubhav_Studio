@@ -1,0 +1,163 @@
+{
+  "hello": {
+    "src": "/audio/hello.mp3",
+    "ms": 3160,
+    "speaker": "Anubhav",
+    "text": "Hey! I’m Anubhav. I’m glad you made it.",
+    "gain": 0.9
+  },
+  "call": {
+    "src": "/audio/call.mp3",
+    "ms": 3710,
+    "speaker": "Anubhav",
+    "text": "Come on in. Nook, could you show our guest around?",
+    "gain": 0.9
+  },
+  "follow": {
+    "src": "/audio/follow.mp3",
+    "ms": 3340,
+    "speaker": "Nook",
+    "text": "On it! Hi, I’m Nook. This way!",
+    "gain": 0.9
+  },
+  "tea": {
+    "src": "/audio/tea.mp3",
+    "ms": 3370,
+    "speaker": "Nook",
+    "text": "Tea or coffee? I’ve saved you the sunny seat.",
+    "gain": 0.9
+  },
+  "shelf": {
+    "src": "/audio/shelf.mp3",
+    "ms": 3820,
+    "speaker": "Nook",
+    "text": "This is my favorite shelf. Pick something to read.",
+    "gain": 0.9
+  },
+  "screen": {
+    "src": "/audio/screen.mp3",
+    "ms": 3900,
+    "speaker": "Nook",
+    "text": "Let’s wake up the screen. What shall we try first?",
+    "gain": 0.9
+  },
+  "lab": {
+    "src": "/audio/lab.mp3",
+    "ms": 3200,
+    "speaker": "Nook",
+    "text": "Here’s the lab. You get to run the experiment.",
+    "gain": 0.9
+  },
+  "race": {
+    "src": "/audio/race.mp3",
+    "ms": 4320,
+    "speaker": "Anubhav",
+    "text": "Two orders, one last item. Watch the version number.",
+    "gain": 0.9
+  },
+  "source": {
+    "src": "/audio/source.mp3",
+    "ms": 3900,
+    "speaker": "Nook",
+    "text": "Which passage would you trust? Let’s check the source.",
+    "gain": 0.9
+  },
+  "evidence": {
+    "src": "/audio/evidence.mp3",
+    "ms": 4270,
+    "speaker": "Anubhav",
+    "text": "A good draft needs evidence. I want to see the source.",
+    "gain": 0.9
+  },
+  "notebook": {
+    "src": "/audio/notebook.mp3",
+    "ms": 2840,
+    "speaker": "Nook",
+    "text": "His notebook’s open. Want a peek?",
+    "gain": 0.9
+  },
+  "book": {
+    "src": "/audio/book.mp3",
+    "ms": 4260,
+    "speaker": "Nook",
+    "text": "Before you go, there’s a little space in the guestbook.",
+    "gain": 0.9
+  },
+  "goodbye": {
+    "src": "/audio/goodbye.mp3",
+    "ms": 3740,
+    "speaker": "Anubhav",
+    "text": "Thanks for coming by. I’d love to hear what you think.",
+    "gain": 0.9
+  },
+  "bell": {
+    "src": "/audio/bell.mp3",
+    "ms": 2730,
+    "speaker": "",
+    "text": "",
+    "gain": 0.31
+  },
+  "door": {
+    "src": "/audio/door.mp3",
+    "ms": 2130,
+    "speaker": "",
+    "text": "",
+    "gain": 0.33
+  },
+  "steps": {
+    "src": "/audio/steps.mp3",
+    "ms": 1950,
+    "speaker": "",
+    "text": "",
+    "gain": 0.35
+  },
+  "keys": {
+    "src": "/audio/keys.mp3",
+    "ms": 2540,
+    "speaker": "",
+    "text": "",
+    "gain": 0.24
+  },
+  "paper": {
+    "src": "/audio/paper.mp3",
+    "ms": 1480,
+    "speaker": "",
+    "text": "",
+    "gain": 0.32
+  },
+  "wings": {
+    "src": "/audio/wings.mp3",
+    "ms": 1320,
+    "speaker": "",
+    "text": "",
+    "gain": 0.28
+  },
+  "cup": {
+    "src": "/audio/cup.mp3",
+    "ms": 1150,
+    "speaker": "",
+    "text": "",
+    "gain": 0.26
+  },
+  "lamp": {
+    "src": "/audio/lamp.mp3",
+    "ms": 640,
+    "speaker": "",
+    "text": "",
+    "gain": 0.27
+  },
+  "wake": {
+    "src": "/audio/wake.mp3",
+    "ms": 760,
+    "speaker": "",
+    "text": "",
+    "gain": 0.29
+  },
+  "room": {
+    "src": "/audio/room.mp3",
+    "ms": 14000,
+    "speaker": "",
+    "text": "",
+    "gain": 0.049
+  }
+}

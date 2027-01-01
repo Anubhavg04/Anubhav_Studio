@@ -1,0 +1,15 @@
+# Security and privacy
+
+The application treats note content as untrusted plain text. POST requires the exact configured Origin and JSON. Reading stops after 4 KiB. Names are normalized and limited to 40 characters. Messages allow 3–300 characters. Validation rejects common spam patterns, markup, @ addresses, control characters and a filled honeypot. Moderators must check for personal details, obfuscated contacts and unwanted text before publishing. React escapes the result. The public endpoint returns only approved ID, name and message, up to 30 recent notes. Duplicate submissions return the same pending acknowledgement without creating another row.
+
+Use independent, randomly generated STUDIO_SECRET and ADMIN_TOKEN values of at least 32 characters. A change of STUDIO_SECRET invalidates prior ID matching. Plan for this during rotation. Use a secrets manager and do not paste tokens into URLs or browser storage. The owner can list, approve, reject or delete individual notes. Pending and rejected records remain private. The CLI supplies a Bearer header and refuses redirects. The API compares keyed digests using timingSafeEqual. No admin cookie or public control panel exists. Protect access to shell history, service logs, the database, .env.local and .cache. Missing credentials fail closed. Restrict the runtime database account to table DML and sequence usage. Configure verified TLS to a remote database and rotate exposed secrets.
+
+## Abuse limits
+
+The default bucket is shared. Behind a trusted reverse proxy, set TRUSTED_IP_HEADER to a header that the proxy always removes and replaces with one validated address. Block direct access around that proxy. Never trust a client-provided forwarding chain. An address is processed in memory and keyed before use. The site stores no raw addresses. Requests are limited to 240 per minute per bucket, note attempts to 5 per ten minutes and new visit IDs to 12 per ten minutes. Obvious crawler signatures are ignored. This discourages casual inflation. It cannot prevent distributed bots or guarantee a count of individuals. Use an edge body-size cap and throttling before public launch. Consider protecting moderation at the network layer.
+
+## Headers and deployment
+
+The page policy uses nonces and strict-dynamic. Inline styles support Next images and the rig’s frame coordinates. Development adds local WebSocket support and unsafe-eval. APIs return JSON with no-store and a deny-all content policy. Other headers deny framing, MIME sniffing and unnecessary browser permissions. Set HTTPS redirects and HSTS at the edge after HTTPS is ready. External links use opener isolation. Review hosting logs, privacy wording, processor terms and retention for the actual deployment. No third-party analytics or cookies are required.
+
+Reference checks include [OWASP input validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html), [CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) and [security headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html).
