@@ -19,7 +19,7 @@ npm.cmd run dev
 
 Open [http://127.0.0.1:3100/](http://127.0.0.1:3100/). Use this exact origin for writes. Stop the app with Ctrl+C before switching between dev and preview on port 3100.
 
-`scripts/local-db.mjs` starts a dedicated PostgreSQL cluster on 127.0.0.1 port 55439, creates `.cache/pg-studio` and generates a private `.env.local` on first use. Preserve the cluster and its keys together. Run `npm.cmd run db:local` and `npm.cmd run dev` for later sessions. Run `npm.cmd run db:setup` after schema updates, including the moderation update. Stop the database with `npm.cmd run db:stop`.
+`scripts/local-db.mjs` starts a dedicated PostgreSQL cluster on 127.0.0.1 port 55439, creates `.cache/pg-studio` and generates a private `.env.local` on first use. Preserve the cluster and its keys together. If Windows reserves 55439, stop the local cluster first if running, change only the port in the generated `.env.local` URL to 45439, then run `npm.cmd run db:local` again. The test suite accepts only those two loopback ports. Run `npm.cmd run db:local` and `npm.cmd run dev` for later sessions. Run `npm.cmd run db:setup` after schema updates, including the moderation update. Stop the database with `npm.cmd run db:stop`.
 
 To use your own isolated database, skip the cluster helper, copy `.env.example` to `.env.local` in a fresh checkout, fill in the six settings below and run `npm.cmd run db:setup`. The integration tests require the dedicated helper cluster. The tour and overview can run without secrets. Counts and notes show an unavailable state when unconfigured.
 

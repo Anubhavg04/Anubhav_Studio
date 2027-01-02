@@ -7,6 +7,7 @@ import './studio.css'
 import './loft.css'
 import './living.css'
 import './polish.css'
+import './cinema.css'
 import { Shell } from '@/components/Shell'
 import { person } from '@/content/studio'
 import { origin } from '@/server/origin'
@@ -20,5 +21,5 @@ export const metadata:Metadata={
 }
 export default async function Layout({children}:{children:React.ReactNode}){
   await connection()
-  return <html lang="en"><body><Shell>{children}</Shell><Analytics /></body></html>
+  return <html lang="en"><body><Shell>{children}</Shell>{process.env.VERCEL_ENV==='production'&&<Analytics />}</body></html>
 }

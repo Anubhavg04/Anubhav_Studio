@@ -39,7 +39,6 @@ export function Shell({children}:{children:React.ReactNode}){
     const dest=scenes.find(s=>s.url===link.pathname)
     if(!dest)return
     e.preventDefault()
-    if(link.closest('.rail')&&document.querySelector('.world.travelling'))return
     menu.current?.close()
     if(dest.url!==path||link.search!==location.search)window.history.pushState(null,'',dest.url+link.search)
     window.scrollTo({top:0,behavior:'instant'})
@@ -59,7 +58,7 @@ export function Shell({children}:{children:React.ReactNode}){
         <Link className="overviewLink" href={path==='/overview'?'/':'/overview'}>{path==='/overview'?'Studio tour':'Professional overview'}<ArrowUpRight/></Link>
         <VisitorTools path={path}/>
         <span className="separator"/>
-        {tour&&<><SoundPanel/><button className="round" aria-label={play} title={play} onClick={()=>{pause(moving);allow(true)}}>{moving?<Pause/>:<Play/>}</button></>}
+        <SoundPanel tour={tour}/>{tour&&<><button className="round" aria-label={play} title={play} onClick={()=>{pause(moving);allow(true)}}>{moving?<Pause/>:<Play/>}</button></>}
         <button className="round light" title={mode} aria-label={mode} onClick={switchLight}>{night?<Moon/>:<Sun/>}</button>
         <button className="round menu" aria-label="Open navigation" onClick={()=>menu.current?.showModal()}><Menu/></button>
       </div>

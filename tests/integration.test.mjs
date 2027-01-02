@@ -27,7 +27,7 @@ test('API and database behavior on a fresh disposable cluster database',async t=
  const file=await readFile('.env.local','utf8')
  assert.match(file,/^# Local-only Anubhav studio cluster/)
  const url=new URL(file.match(/^DATABASE_URL=(.+)/m)[1].trim())
- if(url.host!=='127.0.0.1:55439'||url.pathname!=='/postgres')throw Error('Expected the dedicated local test cluster')
+ if(!['127.0.0.1:55439','127.0.0.1:45439'].includes(url.host)||url.pathname!=='/postgres')throw Error('Expected the dedicated local test cluster')
  const root=postgres(url.href,{max:1}),name='studio_test_'+randomUUID().replaceAll('-','')
  await root`create database ${root(name)}`
  url.pathname='/'+name
