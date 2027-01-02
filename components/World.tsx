@@ -5,6 +5,7 @@ import {lazy,Suspense,useEffect,useLayoutEffect,useCallback,useRef,useContext,us
 import {ArrowRight,ArrowUpRight,ChevronLeft,ChevronRight,FileText,X, SkipForward, NotebookPen, Coffee, LibraryBig,BellRing, Volume2,LampDesk} from 'lucide-react'
 import {Motion,Light} from './Shell'
 import {useAudio,tracks,type Cue} from './Audio'
+import {Atmosphere} from './Atmosphere'
 import {Host,Nook} from './Host'
 import {travel,focus} from './journey'
 import {Exhibition, Display} from './Exhibition'
@@ -46,7 +47,8 @@ function Subtitles(){
 function Film({index,from,children,done}:{index:number,from:number,children:React.ReactNode,done:()=>void}){
  const target=useRef<HTMLDivElement>(null)
  const still=from===index
- const ids=scenes.map((_,i)=>i).filter(i=>i>=Math.min(index,from)&&i<=Math.max(index,from))
+ const {night}=useContext(Light)
+ const ids=still?[index]:[from,index]
  useLayoutEffect(()=>{
    if(still||!target.current)return
    return travel(target.current,from,index,done)
@@ -58,23 +60,24 @@ function Film({index,from,children,done}:{index:number,from:number,children:Reac
      for(const dest of [index+1,index-1])if(scenes[dest]){
        const im=new window.Image()
        im.fetchPriority='low'
-       im.src='/loft/'+scenes[dest].id+(compact?'-small':'')+'.webp'
+       im.src='/loft/'+scenes[dest].id+(night?'-night':'')+(compact?'-small':'')+'.webp'
      }
    },1500)
    return ()=>clearTimeout(timer)
- },[index,still])
+ },[index,still,night])
  return <div className="aperture" ref={target}>
    <div className="film" style={{'--focus':focus[index]*100+'%'} as CSSProperties}>
      <div className="track">
-       {ids.map(i=><picture style={{left:(i-index)*100+'%'}} key={i}>
-        <source media="(max-width:740px)" srcSet={'/loft/'+scenes[i].id+'-small.webp'}/>
-        <Image width={1600} height={900} alt={i===index?scenes[i].alt:''} loading="eager" unoptimized fetchPriority={index===i?'high':'auto'} src={'/loft/'+scenes[i].id+'.webp'}/>
-       </picture>)}
+       {ids.map(i=><div className="scenePlate" key={i} style={{left:Math.sign(i-index)*100+'%'}}>
+        <picture className={night?'nightPlate':undefined}>
+        <source media="(max-width:740px)" srcSet={'/loft/'+scenes[i].id+(night?'-night-small.webp':'-small.webp')}/>
+        <Image width={1600} height={900} alt={i===index?scenes[i].alt:''} loading="eager" unoptimized fetchPriority={index===i?'high':'auto'} src={'/loft/'+scenes[i].id+(night?'-night.webp':'.webp')}/>
+       </picture>
+       </div>)}
      </div>
      <div className="grading"/>
      {!still&&<div className="walker"><span className="ground"/><Nook index={index} flight/></div>}
-     <div className="proscenium">{ids.map(i=><div className="wings" key={i} style={{left:(i-index)*100+'%'}}/>)}</div>
-     <div className="dust" aria-hidden="true">{[14,24,37,44,58,62,69,78,86].map((x,j)=><i key={x} style={{left:x+'%',top:(33+j*19%49)+'%',animationDelay:-j*1.74+'s'}}/>)}</div>
+     <div className="proscenium">{ids.map(i=><div className="wings" key={i} style={{left:Math.sign(i-index)*100+'%'}}/>)}</div>
      {still&&children}
    </div>
    {still&&<Subtitles/>}
@@ -122,7 +125,7 @@ export function World({first}:{first:number}){
  const from=motion?cameraState.start:index
  const shifting=from!==index
  const room=scenes[index]
- const viewport=useSceneNavigation(index,shifting)
+ const viewport=useSceneNavigation(index)
  useEffect(()=>{
    document.title=room.title+' · Anubhav’s Studio'
    const link=document.querySelector<HTMLLinkElement>('link[rel=canonical]')
@@ -139,6 +142,23 @@ export function World({first}:{first:number}){
    }
    return ()=>audio.change()
  },[audio,index,shifting,from,ragLink])
+ useEffect(()=>{
+   if(shifting||!consent||quiet||document.hidden)return
+   const timers:ReturnType<typeof setTimeout>[]=[]
+   const schedule=(fn:()=>void,delay:number)=>timers.push(setTimeout(fn,delay))
+   if(motion&&index>0)void audio.fx('wings')
+   if(motion&&index===4)schedule(()=>void audio.fx('paper'),1550)
+   if(!night){
+     let pass=index
+     function flock(){
+       void audio.fx(pass++%2?'bird1':'bird0')
+       schedule(flock,19000)
+     }
+     schedule(flock,1100)
+   }
+   schedule(()=>void audio.fx('breeze'),5100+index*410)
+   return ()=>timers.forEach(clearTimeout)
+ },[audio,consent,quiet,motion,night,index,shifting])
  function arrive(sound:boolean){
    audio.enable(sound)
    if(sound)void audio.fx('bell')
@@ -160,17 +180,19 @@ export function World({first}:{first:number}){
    if(t.step===0&&t.topic===1)audio.guide(['race'],0)
    else if(t.step===0&&t.topic===5)audio.guide(['source'],0)
    else if(t.topic===5&&t.step===5)audio.say('evidence')
-   else void audio.fx('wings')
+   else if(t.step===1)void audio.fx('keys')
  }
  const line=index===3?lineFor(trace):index===2&&signal?['Compare the resumes.','Watch the last unit.','Check the citation.'][selected]:undefined
  const settle=useCallback(()=>move(state=>({...state,start:state.end})),[])
  return <main id="main" className={'world room-'+room.id+(shifting?' travelling':'')+(intro?' introducing':'')+(voice?' talking':'')}>
   <div className="roomViewport" ref={viewport}><div className="theatre">
    <Film index={index} from={from} done={settle}>
+     <Atmosphere key={room.id} index={index} step={trace.topic*10+trace.step}/>
+     {index===0&&(voice==='call'||voice==='follow')&&<span className="hinge" aria-hidden="true"/>}
      {index===2&&<div className="glass" style={box(camera.monitor)}><Display selected={selected}/></div>}
      {index===3&&<button aria-label="Explore the whiteboard" className="glass board" style={box(camera.board)} onClick={()=>open('board')}><Circuit state={trace}/></button>}
      {index!==1&&<Host key={room.id} index={index} line={line} serial={signal}/>}
-     {(index===0||index===1||index===5||voice&&tracks[voice].speaker==='Nook')&&<Nook index={index} replay={()=>{void audio.fx('wings');audio.say(guideLines[index])}} aside={drink&&index===1?drink+' it is!':undefined}/>}
+     <Nook key={index} index={index} replay={()=>{void audio.fx('wings');audio.say(guideLines[index])}} aside={drink&&index===1?drink+' it is!':undefined}/>
      {(index===0||index===4)&&<button className="lightHit" aria-label={night?'Brighten the lamp':'Dim the lamp'} title="Change the lighting" onClick={()=>{void audio.fx('lamp');switchLight()}}><LampDesk/></button>}
      {index===0&&<>
        <button className="spot doorHit" onClick={()=>arrive(consent?!quiet:true)}><BellRing/>{intro?'Replay':'Ring bell'}</button>
@@ -207,7 +229,7 @@ export function World({first}:{first:number}){
       <div className="showLinks"><Link href="/overview" className="gold">Overview & resume <ArrowUpRight/></Link>
        <button className="softLink" onClick={()=>open('skills')}>Skills & education</button></div>
     </div>}
-    {index===2&&<Exhibition selected={selected} select={n=>{select(n);prompt(v=>v+1);audio.cancel();void audio.fx('keys')}}/>}
+    {index===2&&<Exhibition selected={selected} select={n=>{select(n);prompt(v=>v+1);audio.cancel();if(!motion)void audio.fx('keys')}}/>}
     {index===3&&<><h1 className="srOnly">Engineering lab</h1><FlowNav state={trace} run={run} expand={()=>open('board')} challenge={()=>open('challenges')}/></>}
     {index===4&&<div className="bench">
       <div><div className="micro">Workshop · {now.updated}</div><h1>On the <em>bench.</em></h1></div>

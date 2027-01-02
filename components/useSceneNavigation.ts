@@ -14,7 +14,7 @@ function scrollable(target:EventTarget|null,horizontal:boolean){
  return false
 }
 
-export function useSceneNavigation(index:number,travelling:boolean){
+export function useSceneNavigation(index:number){
  const viewport=useRef<HTMLDivElement>(null)
  const wheel=useRef({last:-Infinity,total:0,locked:false})
  useLayoutEffect(()=>{viewport.current?.scrollTo(0,0)},[index])
@@ -24,7 +24,7 @@ export function useSceneNavigation(index:number,travelling:boolean){
    const blocked=(e:KeyboardEvent|WheelEvent)=>e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||
      document.hidden||!!document.querySelector('dialog[open],[aria-modal="true"]')||interactive(e.target)
    function step(delta:number){
-     if(travelling||location.pathname!==scenes[index].url)return
+     if(location.pathname!==scenes[index].url)return
      const next=(index+delta+scenes.length)%scenes.length
      window.history.pushState(null,'',scenes[next].url)
    }
@@ -43,7 +43,6 @@ export function useSceneNavigation(index:number,travelling:boolean){
      const now=performance.now()
      if(now-state.last>220){state.total=0;state.locked=false}
      state.last=now
-     if(travelling){state.locked=true;return}
      if(state.locked)return
      if(state.total*delta<0)state.total=0
      state.total+=delta
@@ -55,6 +54,6 @@ export function useSceneNavigation(index:number,travelling:boolean){
    window.addEventListener('keydown',key)
    area.addEventListener('wheel',turn,{passive:false})
    return ()=>{window.removeEventListener('keydown',key);area.removeEventListener('wheel',turn)}
- },[index,travelling])
+ },[index])
  return viewport
 }

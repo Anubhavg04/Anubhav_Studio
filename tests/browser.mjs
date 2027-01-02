@@ -92,14 +92,16 @@ for(const [size,width,height] of [['desktop',1440,900],['mobile',390,844],['tabl
    await p.getByText(manifest.call.text,{exact:false}).first().waitFor()
    await p.getByText(manifest.follow.text,{exact:false}).first().waitFor()
    await capture(p,'handoff')
-   await p.locator('.travelling .walker').waitFor()
-   await p.waitForTimeout(720)
-   assert.notEqual(await p.locator('.track').evaluate(el=>getComputedStyle(el).transform),'none')
+   // Sample the actual moving shot. A fixed wait can miss a short dolly on busy machines.
+   await p.waitForFunction(()=>{
+     const stage=document.querySelector('.travelling .track')
+     return stage&&stage.parentElement.querySelector('.walker')&&getComputedStyle(stage).transform!=='none'
+   })
    await p.screenshot({path:out+'crossing.png'})
    await settle(p,'/about')
    await p.locator('.nookLine.dialogue').waitFor()
    await control(p,'Sound and captions').click()
-   await p.getByRole('slider').fill('45')
+   await p.getByRole('slider',{name:'Master volume'}).fill('45')
    await control(p,'Mute sound').click()
    await p.waitForTimeout(300)
    assert.equal(await p.evaluate(()=>window.heard.level()),0)

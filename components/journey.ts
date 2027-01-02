@@ -1,21 +1,26 @@
 import camera from '@/content/camera.json'
 
 export const focus=[.613,.357,.501,.501,.488,.404]
+export function stop(index:number){
+ const [x,y,s]=camera.stops[index]
+ return [index===2 ? .2385 : x,y,s]
+}
 export type Cue = { line:string, poses:number[], beat:number, hold:number }
-const idle=[[7,8,7,9,7],[0,1,0,2,0],[0,1,2,0,5,0],[0,1,0,4,0],[0,1,0,2,0],[4,6,4,5,4]]
+const idle=[[7,8,7,9,7],[0,1,0,2,0],[0,1,2,1,0,2,5,3],[0,1,0,4,0],[0,1,2,3,4,5,6,7,6,5,0],[4,6,4,5,4]]
 export function conversation(index:number,cue?:string|null):Cue[]{
  let poses=idle[index]
  if(index===0)poses=cue==='call'?[4,7,5,6,6,5]:cue==='hello'?[0,2,0,3,0,1,0,4,7]:[0,2,0,4,7]
  if(index===0&&cue==='follow')poses=[6,5,5,7,8,7]
  if(index===2)poses=cue==='screen'?[4,4,3,3,4,5,0,1,2,1,0]:[3,1,0,2,0,1,2,0,5,0]
  if(index===3)poses=cue==='evidence'?[0,3,1,2,2,1,4,0]:cue==='race'?[0,1,2,1,0,3,4,0]:[0,1,0]
- if(index===4)poses=[0,1,1,3,0,2,0]
+ if(index===4)poses=[0,1,2,3,4,5,6,6,7,6,5,0]
  if(index===5)poses=cue==='goodbye'?[0,2,0,1,0,2,0,1,0,3,0]:[4,5,4,6,4]
- return [cuePose(poses,index===2?180:index===3&&cue?430:index===4?365:cue==='hello'?335:cue==='follow'?385:index===0&&cue==='call'?405:184)]
+ return [cuePose(poses,index===2?180:index===3&&cue?430:index===4?225:cue==='hello'?335:cue==='follow'?385:index===0&&cue==='call'?405:184)]
 }
 function cuePose(poses:number[],beat:number){return {line:'',poses,beat,hold:2100}}
-export function perform(el:HTMLElement,index:number,dialogue:Cue[]){
-  const rows=Math.ceil(camera.sheets[index].length/4)
+export function perform(el:HTMLElement,index:number,dialogue:Cue[],onType:()=>void){
+  const names=index===4?['write1','write2','write3','write4','write5','lift','look','blink']:camera.sheets[index]
+  const rows=Math.ceil(names.length/4)
   const poses=new Image()
   poses.src='/loft/'+['welcome','meet','desk','lab','think','bye'][index]+'-action.webp'
   let disposed=false,timer:ReturnType<typeof setTimeout>
@@ -26,9 +31,10 @@ export function perform(el:HTMLElement,index:number,dialogue:Cue[]){
     const frames=active?.poses||idle[index]
     const frame=frames[j]
     el.style.backgroundPosition=frame%4*100/3+'% '+Math.floor(frame/4)*100/Math.max(1,rows-1)+'%'
-    const pose=camera.sheets[index][frame]
+    const pose=names[frame]
+    if(index===2&&j===frames.findIndex(f=>f===0||f===1||f===2))onType()
     const blink=/blink|shut|close|pause|reflect/i.test(pose)
-    let duration=blink?95:active?.beat??(index===2?145:420)
+    let duration=blink?95:active?.beat??(index===2?145:index===4?215:420)
     if(++j===frames.length){
       duration+=active?.hold??(index===2?1050+(i%3)*540:2650+((i*7+index)%11)*280)
       j=0;i++
@@ -51,15 +57,15 @@ export function travel(stage:HTMLElement,start:number,end:number,finish:()=>void
   const track=stage.querySelector<HTMLElement>('.track')!
   const wings=stage.querySelector<HTMLElement>('.proscenium')!
   const walker=stage.querySelector<HTMLElement>('.walker')!
-  const from=camera.stops[start],to=camera.stops[end]
+  const from=stop(start),to=stop(end)
   const direct=distance===1
-  const time=direct?1830:Math.min(2150,1290+distance*155)
+  const time=direct?1160:690
   const keys=camera.curves[Math.min(start,end)]
   const samples=keys.map((_,i)=>{
     const t=i/(keys.length-1)
     const [x,zoom]=keys[direction>0?i:keys.length-i-1]
     const u=direction>0?x:1-x
-    const travel=(1-u)*(end-start)
+    const travel=(1-u)*direction
     const zoomed=1+(zoom-1)*(direct?1:.68)
     const delta=(end-start+to[0]-from[0])
     const px=from[0]+delta*t-u*(end-start)

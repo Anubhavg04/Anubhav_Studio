@@ -1,0 +1,30 @@
+{
+  "theme": {
+    "src": "/audio/theme.mp3",
+    "ms": 34000,
+    "gain": 1.48,
+    "speaker": "",
+    "text": ""
+  },
+  "bird0": {
+    "src": "/audio/bird0.mp3",
+    "ms": 3000,
+    "gain": 0.076,
+    "speaker": "",
+    "text": ""
+  },
+  "bird1": {
+    "src": "/audio/bird1.mp3",
+    "ms": 3000,
+    "gain": 0.07,
+    "speaker": "",
+    "text": ""
+  },
+  "breeze": {
+    "src": "/audio/breeze.mp3",
+    "ms": 8000,
+    "gain": 0.16,
+    "speaker": "",
+    "text": ""
+  }
+}

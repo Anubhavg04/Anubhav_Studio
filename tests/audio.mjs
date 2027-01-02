@@ -3,7 +3,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {monitor} from './listen.mjs'
 
-const manifest=JSON.parse(await readFile('content/audio.json','utf8'))
+const manifest={...JSON.parse(await readFile('content/audio.json','utf8')),...JSON.parse(await readFile('content/score.json','utf8'))}
 const browser=await chromium.launch({channel:'chrome'})
 try{
  const p=await browser.newPage({viewport:{width:320,height:690},reducedMotion:'reduce'})

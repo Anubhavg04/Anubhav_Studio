@@ -1,9 +1,8 @@
 'use client'
 import {useRef,useEffect,useContext,useState} from 'react'
-import camera from '@/content/camera.json'
 import {scenes} from '@/content/studio'
 import {Motion} from './Shell'
-import {conversation,perform} from './journey'
+import {conversation,perform,stop} from './journey'
 import {useAudio,tracks,type Cue} from './Audio'
 
 const sequence:Record<string,number[]>={
@@ -19,6 +18,7 @@ export function Nook({index,replay,flight=false,aside}:{index:number,replay?:()=
  const speaking=voice&&tracks[voice].speaker==='Nook'
  const play=useContext(Motion)
  const ref=useRef<HTMLSpanElement>(null)
+ const approach=useRef(index===0||index===6?10:0)
  const [awake,wake]=useState(false)
  const mood=flight?'fly':speaking?voice:aside?'nod':voice?'listen':'rest'
  useEffect(()=>{
@@ -32,16 +32,18 @@ export function Nook({index,replay,flight=false,aside}:{index:number,replay?:()=
    }
    const img=new Image()
    let timer:ReturnType<typeof setTimeout>,disposed=false
+   const landing=[12,13,14,15,12,13,14,15,3,2]
    const frames=flight?[12,13,14,15]:mood==='listen'?[2,2,1,2,0]:mood==='rest'?[0,0,2,0,1,0]:sequence[mood]||sequence.speaking
    img.src='/loft/nook-action.webp'
    let i=0,round=0
    const next=()=>{
      if(disposed)return
-     const id=frames[i++]
+     const flyingIn=!flight&&approach.current<landing.length
+     const id=flyingIn?landing[approach.current++]:frames[i++]
      el.style.backgroundPosition=id%4*100/3+'% '+Math.floor(id/4)*100/3+'%'
-     const beat=flight?120:id===1?95:speaking?(id===7?125:190):id===2?420:265
+     const beat=flyingIn?78:flight?96:id===1?95:speaking?(id===7?125:190):id===2?420:265
      let pause=0
-     if(i===frames.length){
+     if(!flyingIn&&i===frames.length){
        i=0;round++
        if(!flight)pause=speaking?300:2050+((round*1361+index*560)%3150)
      }
@@ -75,7 +77,7 @@ export function Host({index,line,serial}:{index:number,line?:string,serial:numbe
   const play=useContext(Motion)
   const {voice,audio,captions,quiet,failed}=useAudio()
   const [replay,start]=useState(0)
-  const [x,y,scale]=camera.stops[index]
+  const [x,y,scale]=stop(index)
   const speaking=voice&&tracks[voice].speaker==='Anubhav'
   const cue=voice
   useEffect(()=>{
@@ -87,8 +89,8 @@ export function Host({index,line,serial}:{index:number,line?:string,serial:numbe
       el.style.backgroundPosition=''
       return
     }
-    return perform(el,index,conversation(index,cue))
-  },[index,play,replay,cue,serial])
+    return perform(el,index,conversation(index,cue),()=>void audio.fx('keys'))
+  },[index,play,replay,cue,serial,audio])
   const words=speaking?tracks[voice].text:!voice?(line||(index===0?'Hey, I’m Anubhav!':'')):''
   function greet(){
     const greetings:Cue[]=['hello','hello','hello','race','hello','goodbye']

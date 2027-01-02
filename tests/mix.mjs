@@ -4,7 +4,7 @@ import ffmpeg from '@ffmpeg-installer/ffmpeg'
 
 // Chrome can stop emitting Opus packets while the tour is unmounted.
 // Recover gaps from sample timestamps without stretching either voice.
-export function align(){
+export function align(stereo=false){
  const run=args=>execFileSync(ffmpeg.path,args,{windowsHide:true,maxBuffer:32e6})
  const mix=JSON.parse(readFileSync('.cache/qa/playback.json','utf8'))
  const rate=48000
@@ -40,6 +40,10 @@ export function align(){
  }
  if(best<.45)throw Error('Check the recorded host before publishing')
  const delay=desired-position
+ if(stereo&&gap===0){
+   console.log('Stereo alignment',delay/rate,'s, welcome correlation',best)
+   return ['-itsoffset',String(delay/rate),'-i',input]
+ }
  const aligned=Buffer.alloc(2*Math.ceil(mix.seconds*rate))
  raw.copy(aligned,2*Math.max(0,delay),2*Math.max(0,-delay))
  writeFileSync('.cache/aligned.pcm',aligned)

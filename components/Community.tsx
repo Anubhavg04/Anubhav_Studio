@@ -68,6 +68,7 @@ export function Presence(){
 export function Guestbook({sign,ready}:{sign:React.Ref<HTMLButtonElement>,ready:(value:boolean)=>void}){
   const modal=useRef<HTMLDialogElement>(null)
   const {audio}=useAudio()
+  const [signature,signing]=useState(0)
   const [entries,set]=useState<Note[]|null>(),[sending,busy]=useState(false),[message,say]=useState(''),[read,view]=useState(false)
   const load=useCallback(async()=>{
     try{
@@ -82,16 +83,17 @@ export function Guestbook({sign,ready}:{sign:React.Ref<HTMLButtonElement>,ready:
     event.preventDefault()
     const form=event.currentTarget
     busy(true)
-    say('Submitting…')
+    signing(0);say('Submitting…')
     try{
       const res=await post('notes',Object.fromEntries(new FormData(form)))
       const data=await res.json()
-      if(res.ok&&data.pending){say('Thank you! Your note is waiting for review.');form.reset()}
+      if(res.status===202&&data.pending===true){signing(n=>n+1);void audio.fx('paper');say('Thank you! Your note is waiting for review.');form.reset()}
       else say(data.error||'Please try again later.')
     }catch{say('Connection interrupted. Please try again.')}
     finally{busy(false)}
   }
   function open(list:boolean){
+    signing(0)
     audio.cancel()
     void audio.fx('paper')
     say('')
@@ -113,6 +115,9 @@ export function Guestbook({sign,ready}:{sign:React.Ref<HTMLButtonElement>,ready:
         <input className="trap" aria-hidden="true" tabIndex={-1} name="website" autoComplete="off"/>
         <div className="formBottom"><small>Up to 300 characters</small><button className="btn primary small" disabled={sending}>Submit note</button></div>
         <div className="feedback" role="status">{message}</div>
+        {signature>0&&<svg key={signature} className="freshInk" aria-hidden="true" viewBox="0 0 174 32" fill="none">
+          <path d="M4 24Q14 25 26 11C46 -10 30 27 23 27C17 26 39 11 39 19S41 31 51 14Q50 27 57 22T66 18Q64 26 73 20T88 19Q86 27 100 18C115 7 104 25 117 20S139 22 163 12M45 29Q101 24 166 25" pathLength="1"/>
+        </svg>}
       </form>}
     </dialog>
   </div>
