@@ -4,7 +4,7 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync,unlinkSync} from 'node:f
 import {resolve} from 'node:path'
 import postgres from 'postgres'
 
-const path=resolve('.cache/pg-studio'), file='.env.local', port=55439
+const path=resolve('.cache/pg-studio'), file='.env.local'
 const run=(cmd,...args)=>execFileSync(cmd,args,{stdio:'inherit',windowsHide:true})
 const key=()=>randomBytes(32).toString('hex')
 const marker='# Local-only Anubhav studio cluster'
@@ -15,10 +15,11 @@ if(process.argv[2]==='stop'){
 if(existsSync(file)&&!readFileSync(file,'utf8').startsWith(marker))throw Error('Preserving existing .env.local')
 if(!existsSync(file)){
   mkdirSync('.cache',{recursive:true})
-  writeFileSync(file,marker+'\nDATABASE_URL=postgresql://studio:'+key()+'@127.0.0.1:'+port+'/postgres\nSTUDIO_SECRET='+key()+'\nADMIN_TOKEN='+key()+'\nSITE_URL=http://127.0.0.1:3100\nMETRIC_SCOPE=local\n',{flag:'wx',mode:0o600})
+  writeFileSync(file,marker+'\nDATABASE_URL=postgresql://studio:'+key()+'@127.0.0.1:55439/postgres\nSTUDIO_SECRET='+key()+'\nADMIN_TOKEN='+key()+'\nSITE_URL=http://127.0.0.1:3100\nMETRIC_SCOPE=local\n',{flag:'wx',mode:0o600})
 }
 const uri=new URL(readFileSync(file,'utf8').match(/DATABASE_URL=(.+)/)[1].trim())
-if(uri.host!=='127.0.0.1:'+port)throw Error('Expected local cluster')
+const port=Number(uri.port)
+if(uri.hostname!=='127.0.0.1'||![55439,45439].includes(port)||uri.pathname!=='/postgres')throw Error('Expected local cluster')
 if(!existsSync(resolve(path,'PG_VERSION'))){
   const pw=resolve('.cache/local-pg-init')
   writeFileSync(pw,uri.password+'\n',{flag:'wx',mode:0o600})

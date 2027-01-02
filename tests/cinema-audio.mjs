@@ -50,12 +50,20 @@ try{
  await p.locator('.hinge').waitFor()
  await p.waitForTimeout(900)
  await shot('open')
+ const guide=await p.locator('.world .owl').elementHandle()
  await p.getByText('Skip greeting').click()
  await p.locator('.travelling').waitFor()
+ const crossing=await p.evaluate(owl=>{
+   const title=document.querySelector('.caption')
+   return {sameGuide:owl===document.querySelector('.flight .owl'),hidden:getComputedStyle(title).visibility,inert:title.inert}
+ },guide)
+ assert.deepEqual(crossing,{sameGuide:true,hidden:'hidden',inert:true})
  await p.keyboard.press('ArrowRight')
  await p.waitForURL(base+'/projects')
  await p.locator('.room-desk .nookLine').waitFor()
  await p.waitForTimeout(500)
+ assert.ok(await p.evaluate(owl=>owl===document.querySelector('.room-desk .owl'),guide))
+ assert.ok(await p.locator('.room-desk .caption').isVisible())
  await shot('projects')
  await p.locator('.display').click()
  await p.locator('.back').waitFor()
@@ -111,6 +119,7 @@ try{
  await p.waitForFunction(()=>window.wrap?.at(-1)?.[0]>32.22,null,{timeout:40000})
  const result=await p.evaluate(()=>({
    opened:window.heard.opened,songs:window.heard.events.filter(x=>x.loop&&x.duration>33&&x.duration<35).length,
+   roomLoops:window.heard.events.filter(x=>x.loop&&x.duration<33).length,
    loop:[window.music.source.loopStart,window.music.source.loopEnd,window.music.offset],
    frames:window.wrap.length,minRms:Math.min(...window.wrap.map(x=>x[1])),
    clock:window.music.source.context.currentTime-window.music.at
@@ -119,6 +128,7 @@ try{
  assert.deepEqual(result.loop,[1,33,1])
  assert.equal(result.songs,1)
  assert.equal(result.opened,1)
+ assert.equal(result.roomLoops,1)
  assert.ok(result.frames>=3&&result.minRms>.00001)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

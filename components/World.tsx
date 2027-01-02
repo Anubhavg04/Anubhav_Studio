@@ -7,7 +7,7 @@ import {Motion,Light} from './Shell'
 import {useAudio,tracks,type Cue} from './Audio'
 import {Atmosphere} from './Atmosphere'
 import {Host,Nook} from './Host'
-import {travel,focus} from './journey'
+import {travel,focus,shotLength} from './journey'
 import {Exhibition, Display} from './Exhibition'
 import {Circuit,FlowNav,lineFor,type Trace} from './Board'
 import {Guestbook,Presence} from './Community'
@@ -44,14 +44,22 @@ function Subtitles(){
  if(!voice||!(captions||quiet||failed))return null
  return <div className="spokenStrip" role="status"><b>{tracks[voice].speaker}</b> {tracks[voice].text}</div>
 }
-function Film({index,from,children,done}:{index:number,from:number,children:React.ReactNode,done:()=>void}){
+function Film({index,from,children,actors,done}:{index:number,from:number,children:React.ReactNode,actors:React.ReactNode,done:()=>void}){
  const target=useRef<HTMLDivElement>(null)
+ const previous=useRef<HTMLElement|null>(null)
  const still=from===index
  const {night}=useContext(Light)
  const ids=still?[index]:[from,index]
  useLayoutEffect(()=>{
-   if(still||!target.current)return
-   return travel(target.current,from,index,done)
+   const stage=target.current
+   if(!stage)return
+   if(still){
+     previous.current=stage.querySelector('.performer')
+     return
+   }
+   const outgoing=previous.current
+   previous.current=null
+   return travel(stage,from,index,done,outgoing)
  },[index,from,still,done])
  useEffect(()=>{
    const compact=matchMedia('(max-width:740px)').matches
@@ -66,7 +74,7 @@ function Film({index,from,children,done}:{index:number,from:number,children:Reac
    return ()=>clearTimeout(timer)
  },[index,still,night])
  return <div className="aperture" ref={target}>
-   <div className="film" style={{'--focus':focus[index]*100+'%'} as CSSProperties}>
+   <div className="film" style={{'--focus':focus[index]*100+'%','--shot':shotLength(from,index)+'ms'} as CSSProperties}>
      <div className="track">
        {ids.map(i=><div className="scenePlate" key={i} style={{left:Math.sign(i-index)*100+'%'}}>
         <picture className={night?'nightPlate':undefined}>
@@ -76,9 +84,10 @@ function Film({index,from,children,done}:{index:number,from:number,children:Reac
        </div>)}
      </div>
      <div className="grading"/>
-     {!still&&<div className="walker"><span className="ground"/><Nook index={index} flight/></div>}
+     {!still&&<div className="walker"><span className="ground"/></div>}
      <div className="proscenium">{ids.map(i=><div className="wings" key={i} style={{left:Math.sign(i-index)*100+'%'}}/>)}</div>
      {still&&children}
+     {actors}
    </div>
    {still&&<Subtitles/>}
  </div>
@@ -133,8 +142,8 @@ export function World({first}:{first:number}){
    dialog.current?.close()
  },[room])
  useEffect(()=>{
-   audio.change()
    if(shifting){
+      void audio.fx('wings')
       if(Math.abs(index-from)===1)void audio.fx('steps')
    }else if(index){
      if(index===2)void audio.fx('wake')
@@ -146,9 +155,8 @@ export function World({first}:{first:number}){
    if(shifting||!consent||quiet||document.hidden)return
    const timers:ReturnType<typeof setTimeout>[]=[]
    const schedule=(fn:()=>void,delay:number)=>timers.push(setTimeout(fn,delay))
-   if(motion&&index>0)void audio.fx('wings')
    if(motion&&index===4)schedule(()=>void audio.fx('paper'),1550)
-   if(!night){
+   if(!night&&motion){
      let pass=index
      function flock(){
        void audio.fx(pass++%2?'bird1':'bird0')
@@ -186,13 +194,14 @@ export function World({first}:{first:number}){
  const settle=useCallback(()=>move(state=>({...state,start:state.end})),[])
  return <main id="main" className={'world room-'+room.id+(shifting?' travelling':'')+(intro?' introducing':'')+(voice?' talking':'')}>
   <div className="roomViewport" ref={viewport}><div className="theatre">
-   <Film index={index} from={from} done={settle}>
+   <Film index={index} from={from} done={settle} actors={<>
+     {index!==1&&<Host key={room.id} index={index} line={line} serial={signal} travelling={shifting}/>}
+     <Nook index={index} flight={shifting} replay={()=>{void audio.fx('wings');audio.say(guideLines[index])}} aside={drink&&index===1?drink+' it is!':undefined}/>
+   </>}>
      <Atmosphere key={room.id} index={index} step={trace.topic*10+trace.step}/>
      {index===0&&(voice==='call'||voice==='follow')&&<span className="hinge" aria-hidden="true"/>}
      {index===2&&<div className="glass" style={box(camera.monitor)}><Display selected={selected}/></div>}
      {index===3&&<button aria-label="Explore the whiteboard" className="glass board" style={box(camera.board)} onClick={()=>open('board')}><Circuit state={trace}/></button>}
-     {index!==1&&<Host key={room.id} index={index} line={line} serial={signal}/>}
-     <Nook key={index} index={index} replay={()=>{void audio.fx('wings');audio.say(guideLines[index])}} aside={drink&&index===1?drink+' it is!':undefined}/>
      {(index===0||index===4)&&<button className="lightHit" aria-label={night?'Brighten the lamp':'Dim the lamp'} title="Change the lighting" onClick={()=>{void audio.fx('lamp');switchLight()}}><LampDesk/></button>}
      {index===0&&<>
        <button className="spot doorHit" onClick={()=>arrive(consent?!quiet:true)}><BellRing/>{intro?'Replay':'Ring bell'}</button>
@@ -210,7 +219,7 @@ export function World({first}:{first:number}){
      {index===5&&bookReady&&<div className="objectBook"><button className="spot" onClick={()=>sign.current?.click()}><NotebookPen/>Guestbook</button></div>}
    </Film>
    {shifting&&<button className="skipShot" onClick={settle}>Skip motion <SkipForward/></button>}
-   <div className="caption" key={room.id}>
+   <div className="caption" key={room.id} inert={shifting}>
     {index===0&&<div className="invitation">
       <div className="micro">{person.role}</div>
       <h1>Welcome to<br/>my <em>studio.</em></h1>

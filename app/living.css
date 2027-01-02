@@ -25,10 +25,6 @@
 .room-welcome .paperHit{left:87%;top:55%}
 .room-welcome .nook.arriving{left:74%;top:80%}
 .room-welcome .nook.chatting{left:77%;top:79%}
-.walker .nook.flight{left:95%;top:52%;width:41%}
-.flight .perch{display:none}
-.moving .arriving .owl{animation:swoop .95s cubic-bezier(.2,.8,.3,1)}
-@keyframes swoop{0%{transform:translate(60%,-48%) rotate(20deg) scale(.74)}65%{transform:translate(-8%,-18%) rotate(-7deg)}}
 .nookLine,.world .speech.spoken{position:absolute;display:block;white-space:normal;letter-spacing:-.015em;width:max-content;max-width:clamp(175px,22cqw,400px);color:#2e2016;background:#fff4da;font:650 clamp(14px,1.22cqw,23px)/1.3 'DM Sans Variable',sans-serif;padding:.7em 1em .79em;border-radius:15px;box-shadow:0 7px 16px #12070428;transform:rotate(-2deg);text-wrap:balance;z-index:5}
 .nookLine{right:30%;bottom:93%;text-align:center;background:#f3fff0;color:#103331}
 .nookLine:after{content:'';position:absolute;bottom:-9px;right:19%;border:6px solid transparent;border-top:10px solid #f3fff0;border-bottom:0}
@@ -46,7 +42,7 @@
 .room-desk .speech.spoken{bottom:88%;left:2%}
 .room-meet .speech.spoken{left:auto;right:53%}
 .room-meet .nook .nookLine{right:18%;bottom:100%}
-.room-welcome.introducing:not(:has(.chatting)) .nook:not(:focus-within){visibility:hidden}
+.room-welcome.introducing:not(:has(.chatting)) .guideHit:not(:focus){visibility:hidden}
 .room-welcome .nook .nookLine{bottom:98%;right:22%}
 @media(min-width:901px){.room-welcome.talking .lightHit{left:90%}}
 .world.room-lab .speech.spoken,.world.room-desk .speech.spoken{left:5%;bottom:83%;max-width:19cqw}

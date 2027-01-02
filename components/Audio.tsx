@@ -53,21 +53,25 @@ class Mixer{
  private fade(ch?:Channel){
   if(!ch||!this.ctx)return
   const at=this.ctx.currentTime
+  const voice=ch===this.spoken
   ch.level.gain.cancelScheduledValues(at)
-  ch.level.gain.setTargetAtTime(0,at,.012)
-  try{ch.source.stop(at+.06)}catch{}
+  ch.level.gain.setTargetAtTime(0,at,voice ? .009 : .032)
+  try{ch.source.stop(at+(voice ? .05 : .16))}catch{}
  }
  private mix(){
   if(!this.ctx||!this.buses||!this.output)return
   const at=this.ctx.currentTime,{levels,voice}=this.state
   const speaking=!!voice&&levels.dialogue>0
   const glide=(node:GainNode,target:number,time:number)=>{
+    // Preserve the instantaneous level if a second gesture interrupts a ramp.
+    const current=node.gain.value
     node.gain.cancelScheduledValues(at)
+    node.gain.setValueAtTime(current,at)
     node.gain.setTargetAtTime(target,at,time)
   }
   glide(this.output,this.audible()?this.state.volume:0,.015)
   glide(this.buses.music,levels.music*(speaking ? .29:1),speaking ? .055:.32)
-  glide(this.buses.ambience,this.inside?levels.ambience*(speaking ? .55:1):0,.08)
+  glide(this.buses.ambience,this.inside?levels.ambience*(speaking ? .49:1):0,.105)
   glide(this.buses.dialogue,levels.dialogue,.016)
  }
  private buffer(id:Cue){
@@ -89,7 +93,8 @@ class Mixer{
      source.loopStart=1
      source.loopEnd=33
    }
-   level.gain.value=tracks[id].gain
+   level.gain.value=loop?0:tracks[id].gain
+   if(loop)level.gain.setTargetAtTime(tracks[id].gain,ctx.currentTime+.055,.19)
    source.connect(level).connect(this.buses![bus])
    const channel={source,level}
    source.onended=()=>{
@@ -163,7 +168,7 @@ class Mixer{
    this.inside=inside
    this.mix()
    if(inside)void this.loop('room')
-   else{this.change();this.fade(this.bed);this.bed=undefined}
+   else this.change()
  }
  hide=()=>{
    if(document.hidden){
@@ -193,7 +198,7 @@ class Mixer{
      if(greeting)this.welcomed.add(id)
      this.update({voice:id,last:id})
      this.mix()
-     const advance=()=>{if(valid())this.timer=setTimeout(()=>void speak(i+1),150)}
+     const advance=()=>{if(valid())this.timer=setTimeout(()=>void speak(i+1),id==='call'?290:150)}
      if(sample&&this.audible()&&this.ctx?.state==='running'){
        // The audio clock can stall under load while wall-clock timers keep running.
        // Only a finished source may hand the conversation to the next speaker.
